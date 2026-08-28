@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi: Berpikir Komputasional</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+        :root {
+            --primary: #0ea5e9; /* Light blue theme for tech/informatics */
+            --primary-hover: #0284c7;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f0f9ff;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #bae6fd 0%, #e0f2fe 100%);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            display: none; 
+        }
+
+        .active-screen {
+            display: block;
+            animation: slideInUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        h1, h2 {
+            color: var(--primary);
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+
+        /* Form Styles */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #475569;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+        }
+
+        /* Buttons */
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 24px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.4);
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(14, 165, 233, 0.4);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* Level Selection Grid */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .level-btn {
+            background-color: #f1f5f9;
+            color: var(--text);
+            border: 2px solid #e2e8f0;
+            box-shadow: none;
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .level-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Game Header */
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid #e2e8f0;
+        }
+
+        .header-info div {
+            text-align: left;
+        }
+
+        /* Question & Options */
+        .question-box {
+            font-size: 18px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: #334155;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .options button {
+            background-color: #f8fafc;
+            color: var(--text);
+            border: 2px solid #e2e8f0;
+            box-shadow: none;
+            text-align: left;
+            padding: 15px 20px;
+        }
+
+        .options button:hover:not(:disabled) {
+            background-color: #e0f2fe;
+            border-color: var(--primary);
+            transform: scale(1.02);
+        }
+
+        .options button.correct {
+            background-color: var(--success);
+            color: white;
+            border-color: var(--success);
+            animation: pulse 0.5s;
+        }
+
+        .options button.wrong {
+            background-color: var(--danger);
+            color: white;
+            border-color: var(--danger);
+            animation: shake 0.4s;
+        }
+
+        #score-alert {
+            margin-top: 20px;
+            font-weight: 800;
+            font-size: 18px;
+            height: 27px;
+        }
+
+        /* Animations */
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container active-screen" id="start-screen">
+        <h1>💻 Kuis Informatika</h1>
+        <p style="margin-bottom: 20px; color: #64748b;">Materi: Berpikir Komputasional (Kelas 7)</p>
+        <div class="input-group">
+            <label for="playerName">Nama Lengkap</label>
+            <input type="text" id="playerName" placeholder="Cth: Budi Santoso" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label for="playerClass">Kelas</label>
+            <input type="text" id="playerClass" placeholder="Cth: 7A" autocomplete="off">
+        </div>
+        <button onclick="login()">Mulai Petualangan 🚀</button>
+    </div>
+
+    <div class="container" id="level-screen">
+        <div class="header-info">
+            <div>
+                👤 <span id="menu-name">Nama</span><br>
+                🏫 <span id="menu-class">Kelas</span>
+            </div>
+            <div style="text-align: right; color: var(--primary);">
+                🏆 Skor Total<br>
+                <span id="menu-score" style="font-size: 18px;">0</span>
+            </div>
+        </div>
+        <h2>Pilih Level</h2>
+        <div class="level-grid" id="level-grid">
+            </div>
+    </div>
+
+    <div class="container" id="game-screen">
+        <div class="header-info">
+            <div>
+                <span id="game-name" style="color:var(--primary)">Nama</span><br>
+                <span id="game-level">Level: 1</span>
+            </div>
+            <div style="text-align: right;">
+                <span id="game-progress">Soal: 1/5</span><br>
+                ⭐ <span id="game-score">0</span>
+            </div>
+        </div>
+        
+        <div class="question-box" id="question-text">Pertanyaan...</div>
+        
+        <div class="options" id="options-container">
+            </div>
+
+        <div id="score-alert"></div>
+		<button onclick="showScreen('level-screen')">Kembali ke Menu 📋</button>
+    </div>
+
+    <div class="container" id="result-screen">
+        <h1>Level Selesai! 🎉</h1>
+        <h2 id="result-message" style="color: var(--text);">Kerja Bagus!</h2>
+        <p style="font-size: 18px; margin-bottom: 10px; color: #64748b;">Skor Level Ini:</p>
+        <p style="font-size: 40px; font-weight: 800; color: var(--primary); margin-bottom: 30px;"><span id="level-score-display">0</span>/50</p>
+        <button onclick="showScreen('level-screen')">Kembali ke Menu 📋</button>
+    </div>
+
+    <script>
+        // --- DATA & STATE ---
+        let user = { name: "", class: "", totalScore: 0 };
+        let currentLevel = 0;
+        let currentQuestion = 0;
+        let currentLevelScore = 0;
+
+        // Data 5 Level: Berpikir Komputasional Kelas 7 SMP
+        const quizData = [
+            // LEVEL 1: Konsep Dasar
+            [
+                { q: "Apa yang dimaksud dengan berpikir komputasional?", options: ["Berpikir seperti robot", "Cara memecahkan masalah secara logis", "Menulis kode program komputer", "Menghafal rumus matematika"], a: "Cara memecahkan masalah secara logis" },
+                { q: "Ada berapa fondasi utama dalam berpikir komputasional?", options: ["2", "3", "4", "5"], a: "4" },
+                { q: "Memecah masalah yang besar dan kompleks menjadi bagian-bagian yang lebih kecil disebut...", options: ["Dekomposisi", "Abstraksi", "Algoritma", "Pengenalan Pola"], a: "Dekomposisi" },
+                { q: "Mencari persamaan atau karakteristik di dalam sebuah masalah disebut...", options: ["Algoritma", "Abstraksi", "Pengenalan Pola", "Dekomposisi"], a: "Pengenalan Pola" },
+                { q: "Mengabaikan detail yang tidak penting dan hanya fokus pada informasi utama disebut...", options: ["Abstraksi", "Dekomposisi", "Algoritma", "Optimasi"], a: "Abstraksi" }
+            ],
+            // LEVEL 2: Logika & Algoritma
+            [
+                { q: "Menyusun langkah-langkah yang berurutan untuk menyelesaikan masalah disebut...", options: ["Dekomposisi", "Abstraksi", "Pengenalan Pola", "Algoritma"], a: "Algoritma" },
+                { q: "Berikut ini yang merupakan contoh penerapan algoritma dalam kehidupan sehari-hari adalah...", options: ["Menonton TV", "Tidur siang", "Mengikuti resep masakan", "Mendengarkan musik"], a: "Mengikuti resep masakan" },
+                { q: "Ciri utama dari sebuah algoritma yang baik adalah...", options: ["Panjang dan rumit", "Jelas, logis, dan berurutan", "Bisa digunakan untuk semua masalah", "Hanya bisa dimengerti komputer"], a: "Jelas, logis, dan berurutan" },
+                { q: "Dalam membuat *flowchart* (diagram alir), simbol belah ketupat berfungsi untuk...", options: ["Mulai / Selesai", "Proses", "Pengambilan Keputusan", "Input Data"], a: "Pengambilan Keputusan" },
+                { q: "Simbol oval (kapsul) pada *flowchart* digunakan untuk menunjukkan...", options: ["Proses", "Mulai dan Selesai", "Input / Output", "Arah aliran"], a: "Mulai dan Selesai" }
+            ],
+            // LEVEL 3: Penerapan dalam Keseharian
+            [
+                { q: "Saat membuat peta, kita hanya menggambar jalan utama dan mengabaikan letak pohon. Ini contoh dari...", options: ["Algoritma", "Abstraksi", "Dekomposisi", "Pengenalan Pola"], a: "Abstraksi" },
+                { q: "Mengetahui bahwa setiap pagi jalan raya selalu macet pada pukul 07.00 adalah contoh penerapan...", options: ["Pengenalan Pola", "Dekomposisi", "Abstraksi", "Algoritma"], a: "Pengenalan Pola" },
+                { q: "Fokus pada spesifikasi RAM dan Prosesor saat membeli laptop, lalu mengabaikan warna dusnya adalah contoh...", options: ["Dekomposisi", "Abstraksi", "Algoritma", "Sorting"], a: "Abstraksi" },
+                { q: "Jika terdapat deret angka: 2, 4, 6, 8, maka angka selanjutnya adalah 10. Ini didapat dari proses...", options: ["Dekomposisi", "Pengenalan Pola", "Abstraksi", "Searching"], a: "Pengenalan Pola" },
+                { q: "Mengelompokkan buku di perpustakaan berdasarkan mata pelajaran adalah contoh dari...", options: ["Klasifikasi (Pengenalan Pola)", "Algoritma", "Dekomposisi", "Abstraksi"], a: "Klasifikasi (Pengenalan Pola)" }
+            ],
+            // LEVEL 4: Dekomposisi & Struktur Data
+            [
+                { q: "Memisahkan perakitan sepeda menjadi bagian roda, setang, dan rangka adalah contoh...", options: ["Abstraksi", "Pengenalan Pola", "Dekomposisi", "Algoritma"], a: "Dekomposisi" },
+                { q: "Membagi tugas kelompok menjadi pencari materi, pembuat presentasi, dan pembicara merupakan contoh...", options: ["Algoritma", "Abstraksi", "Dekomposisi", "Pengenalan Pola"], a: "Dekomposisi" },
+                { q: "Dalam berpikir komputasional, struktur data yang prinsipnya mirip antrean kasir (Siapa cepat dia dapat) disebut...", options: ["Stack (Tumpukan)", "Queue (Antrean)", "Array", "Graph"], a: "Queue (Antrean)" },
+                { q: "Tumpukan piring kotor di dapur di mana piring terakhir ditaruh akan dicuci pertama kali, merupakan struktur data...", options: ["Queue", "Tree", "Stack", "Searching"], a: "Stack" },
+                { q: "Prinsip LIFO (Last In First Out) atau Terakhir Masuk Pertama Keluar terjadi pada...", options: ["Queue", "Sorting", "Stack", "Algoritma"], a: "Stack" }
+            ],
+            // LEVEL 5: Optimasi & Representasi Data
+            [
+                { q: "Memilih rute terpendek dan tercepat dari rumah ke sekolah untuk menghemat waktu disebut...", options: ["Optimasi Penjadwalan", "Dekomposisi", "Abstraksi", "Searching"], a: "Optimasi Penjadwalan" },
+                { q: "Proses mengurutkan data siswa dari nilai terkecil ke nilai terbesar disebut...", options: ["Searching", "Sorting (Ascending)", "Sorting (Descending)", "Queue"], a: "Sorting (Ascending)" },
+                { q: "Mencari sebuah kata tertentu di dalam kamus bahasa merupakan contoh dari proses...", options: ["Sorting", "Searching (Pencarian)", "Stack", "Optimasi"], a: "Searching (Pencarian)" },
+                { q: "Sistem bilangan yang hanya terdiri dari angka 0 dan 1 untuk merepresentasikan data di komputer disebut...", options: ["Bilangan Desimal", "Bilangan Oktal", "Bilangan Biner", "Bilangan Heksadesimal"], a: "Bilangan Biner" },
+                { q: "Mengapa komputer menggunakan bilangan biner (0 dan 1)?", options: ["Karena angka lain belum ditemukan", "Lebih mudah dibaca manusia", "Karena komputer bekerja dengan saklar elektronik On dan Off", "Agar file menjadi lebih besar"], a: "Karena komputer bekerja dengan saklar elektronik On dan Off" }
+            ]
+        ];
+
+        // --- SISTEM NAVIGASI LAYAR ---
+        function showScreen(screenId) {
+            document.querySelectorAll('.container').forEach(el => {
+                el.classList.remove('active-screen');
+            });
+            
+            const target = document.getElementById(screenId);
+            void target.offsetWidth; 
+            target.classList.add('active-screen');
+
+            if (screenId === 'level-screen') updateLevelMenu();
+        }
+
+        // --- FUNGSI LOGIN ---
+        function login() {
+            const nameInput = document.getElementById("playerName").value.trim();
+            const classInput = document.getElementById("playerClass").value.trim();
+
+            if (!nameInput || !classInput) {
+                alert("Harap masukkan Nama dan Kelas Anda!");
+                return;
+            }
+
+            user.name = nameInput;
+            user.class = classInput;
+            
+            showScreen('level-screen');
+        }
+
+        // --- FUNGSI MENU LEVEL ---
+        function updateLevelMenu() {
+            document.getElementById("menu-name").innerText = user.name;
+            document.getElementById("menu-class").innerText = `Kelas: ${user.class}`;
+            document.getElementById("menu-score").innerText = user.totalScore;
+
+            const grid = document.getElementById("level-grid");
+            grid.innerHTML = "";
+
+            for (let i = 0; i < 5; i++) {
+                const btn = document.createElement("button");
+                btn.className = "level-btn";
+                btn.innerHTML = `<span style="font-size: 24px;">${i + 1}</span> <span>Level</span>`;
+                btn.onclick = () => startLevel(i);
+                grid.appendChild(btn);
+            }
+        }
+
+        // --- MULAI LEVEL TERTENTU ---
+        function startLevel(levelIndex) {
+            currentLevel = levelIndex;
+            currentQuestion = 0;
+            currentLevelScore = 0; 
+
+            document.getElementById("game-name").innerText = user.name;
+            document.getElementById("game-level").innerText = `Level: ${currentLevel + 1}`;
+            
+            showScreen('game-screen');
+            loadQuestion();
+        }
+
+        // --- MUAT PERTANYAAN ---
+        function loadQuestion() {
+            document.getElementById("game-progress").innerText = `Soal: ${currentQuestion + 1}/5`;
+            document.getElementById("game-score").innerText = currentLevelScore;
+            
+            const currentData = quizData[currentLevel][currentQuestion];
+            
+            const questionEl = document.getElementById("question-text");
+            questionEl.style.animation = 'none';
+            void questionEl.offsetWidth; 
+            questionEl.style.animation = 'slideInUp 0.3s ease forwards';
+            questionEl.innerText = currentData.q;
+
+            const optionsContainer = document.getElementById("options-container");
+            optionsContainer.innerHTML = "";
+
+            currentData.options.forEach(option => {
+                const btn = document.createElement("button");
+                btn.innerText = option;
+                
+                btn.style.animation = 'slideInUp 0.3s ease forwards';
+                
+                btn.onclick = (e) => checkAnswer(e.target, option, currentData.a);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // --- CEK JAWABAN ---
+        function checkAnswer(btnElement, selected, correct) {
+            const alertBox = document.getElementById("score-alert");
+            
+            const allButtons = document.querySelectorAll(".options button");
+            allButtons.forEach(btn => btn.disabled = true);
+            
+            if (selected === correct) {
+                currentLevelScore += 20;
+                user.totalScore += 20;
+                btnElement.classList.add("correct");
+                alertBox.style.color = "var(--success)";
+                alertBox.innerText = "✨ Benar! +20 Poin";
+            } else {
+                btnElement.classList.add("wrong");
+                alertBox.style.color = "var(--danger)";
+                alertBox.innerText = `❌ Salah! Jawabannya: ${correct}`;
+                
+                allButtons.forEach(btn => {
+                    if(btn.innerText === correct) btn.classList.add("correct");
+                });
+            }
+
+            document.getElementById("game-score").innerText = currentLevelScore;
+
+            setTimeout(() => {
+                alertBox.innerText = "";
+                nextQuestion();
+            }, 1800); // Waktu jeda diperpanjang agar siswa sempat membaca jawaban benar
+        }
+
+        // --- PINDAH SOAL / SELESAI LEVEL ---
+        function nextQuestion() {
+            currentQuestion++;
+
+            if (currentQuestion >= 5) {
+                finishLevel();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function finishLevel() {
+            document.getElementById("result-message").innerText = `Hebat, ${user.name}!`;
+            document.getElementById("level-score-display").innerText = currentLevelScore;
+            showScreen('result-screen');
+        }
+    </script>
+</body>
+</html>
